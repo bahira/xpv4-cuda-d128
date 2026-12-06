@@ -31,14 +31,22 @@ token with score `> seed` lies in a page (and chunk) whose bound is `>=` its
 score, so it is always scanned: the returned argmax is exact given a valid
 bound. The counters `page_open` / `chunk_open` report the pruning.
 
-## Status: unverified
+## Status: CUDA unverified, algorithm host-validated
 
-- **Not compiled, not run.** `nvcc` is absent and there is no GPU where this was
-  written.
-- The bound algebra and the stop rule mirror the CPU ports, which are verified
-  (0 bound violations, exact argmax against a brute-force oracle). The CUDA
-  plumbing (constant memory, shared-memory gate, packed `atomicMax`, the
-  float-ordering key) is hand-checked only.
+- **Not compiled, not run on a GPU.** `nvcc` is absent and there is no GPU where
+  this was written.
+- **The algorithm is validated on the host.** `hostsim.c` executes the exact
+  `scan()` logic (same dual bound, same seed from the 8 highest-UB pages, same
+  page gate `seed-dp` and chunk gate `seed-dc`) in plain C against a
+  brute-force FP32 oracle. Measured (WSL, gcc 13.3, `SIGMA=0.1 DP=3 DC=1`):
+  ```
+  Oracle: arg=704246 score=39.35788
+  Scan  : arg=704246 score=39.35788 | match=1 | pages 88/4096 chunks 759/65536 (1.158%) | bounds 0 viol | 7.6 ms
+  RESULT: PASS
+  ```
+  So the decision logic in `xp_d128.cu` is correct; what stays unverified is
+  only the CUDA plumbing (constant memory, shared-memory gate, packed
+  `atomicMax`, the float-ordering key), which is hand-checked.
 - Ties on equal scores would resolve to the larger argmax; with continuous
   random data there are none.
 
