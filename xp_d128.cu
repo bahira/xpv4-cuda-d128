@@ -39,13 +39,13 @@ __constant__ float cQ[D];
 __constant__ float cQn;
 
 /* monotonic float -> unsigned key, so atomicMax on the packed word is a max */
-__device__ __forceinline__ unsigned int f2key(float f) {
-    unsigned int u = __float_as_uint(f);
+__host__ __device__ __forceinline__ unsigned int f2key(float f) {
+    union { float f; unsigned int u; } cu; cu.f = f; unsigned int u = cu.u;
     return (u & 0x80000000u) ? ~u : (u | 0x80000000u);
 }
-__device__ __forceinline__ float key2f(unsigned int k) {
+__host__ __device__ __forceinline__ float key2f(unsigned int k) {
     unsigned int u = (k & 0x80000000u) ? (k & 0x7fffffffu) : ~k;
-    return __uint_as_float(u);
+    union { float f; unsigned int u; } cu; cu.u = u; return cu.f;
 }
 __device__ __forceinline__ float block_ub(const Block *b) {
     float box = 0.0f, m = 0.0f;
