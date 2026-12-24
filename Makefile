@@ -1,5 +1,7 @@
 NVCC    ?= nvcc
-ARCH    ?= -arch=sm_75
+# DGX Spark (GB10, Blackwell) is sm_121 and needs CUDA >= 13.0.
+# Turing/T4-era GPUs: make ARCH=-arch=sm_75
+ARCH    ?= -gencode arch=compute_121,code=sm_121
 CFLAGS  ?= -O3
 
 xp_d128: xp_d128.cu

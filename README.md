@@ -52,13 +52,21 @@ bound. The counters `page_open` / `chunk_open` report the pruning.
 
 ## Build (on a CUDA machine)
 
+DGX Spark (GB10, Blackwell, compute capability 12.1) needs CUDA >= 13.0:
+
 ```bash
-nvcc -O3 -arch=sm_75 xp_d128.cu -o xp_d128
+nvcc -O3 -gencode arch=compute_121,code=sm_121 xp_d128.cu -o xp_d128
 ./xp_d128                 # SIGMA=0.1
 SIGMA=0.3 DP=2 DC=1 ./xp_d128
 ```
 
-or `make`. Expect on the host line `RESULT: PASS` (the CUDA argmax equals the
+Turing/T4-era GPUs (sm_75): `nvcc -O3 -arch=sm_75 xp_d128.cu -o xp_d128`.
+
+or `make` (defaults to sm_121; `make ARCH=-arch=sm_75` for Turing). The DGX
+Spark is aarch64: nvcc runs natively there, but any x86-only path of the wider
+XENO tree is not available on it.
+
+Expect on the host line `RESULT: PASS` (the CUDA argmax equals the
 host oracle) with a chunk fraction well below 100%. If it fails, the suspicion
 order is: `f2key`/`key2f` inversion, the shared-memory gate, then the bound
 math (which is the part already verified on CPU).
