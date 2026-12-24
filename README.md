@@ -2,8 +2,10 @@
 
 > **Verified on a Tesla T4 (sm_75, CUDA 13.0):** `nvcc` rc=0 and `./xp_d128`
 > prints `RESULT: PASS` (arg=704246, 759/65536 chunks = 1.158 %, 0.594 ms),
-> identical to the host oracle. The **DGX Spark (GB10, sm_121)** target has
-> not been run yet.
+> identical to the host oracle. **Reproduced on DGX Spark (GB10, sm_121):**
+> `RESULT: PASS` on all 9 `SIGMA × CHUNK` sweep configs (argmax 704246 exact,
+> 0 bound violations; 0.203–4.620 ms; chunk fractions 0.258 % / 1.158 % / 35.29 %
+> for SIGMA 0.05 / 0.1 / 0.3).
 
 A GPU port of the verified CPU D=128 XPv4 search: N = 2^20 keys in R^128, pages
 of 256, chunks of 16, the exact dual bound
@@ -31,11 +33,14 @@ token with score `> seed` lies in a page (and chunk) whose bound is `>=` its
 score, so it is always scanned: the returned argmax is exact given a valid
 bound. The counters `page_open` / `chunk_open` report the pruning.
 
-## Status: CUDA verified on a T4 (sm_121 pending), algorithm host-validated
+## Status: CUDA verified on T4 (sm_75) and DGX Spark (GB10, sm_121), algorithm host-validated
 
 - **Compiled and run on a Tesla T4** (sm_75, CUDA 13.0): `RESULT: PASS`, the
   CUDA argmax equals the host oracle with the same chunk fraction as
-  `hostsim.c`. The DGX Spark (GB10, sm_121) has not been tested yet.
+  `hostsim.c`. **Reproduced on DGX Spark GB10 (sm_121, CUDA 13.0.88):** all 9
+  `SIGMA × CHUNK` sweep configs `RESULT: PASS` (argmax 704246 exact, 0 bound
+  violations; 0.203–4.620 ms; chunk fractions 0.258 % / 1.158 % / 35.29 % for
+  SIGMA 0.05 / 0.1 / 0.3).
 - **The algorithm is validated on the host.** `hostsim.c` executes the exact
   `scan()` logic (same dual bound, same seed from the 8 highest-UB pages, same
   page gate `seed-dp` and chunk gate `seed-dc`) in plain C against a
@@ -47,8 +52,8 @@ bound. The counters `page_open` / `chunk_open` report the pruning.
   ```
   So the decision logic in `xp_d128.cu` is correct. The CUDA plumbing
   (constant memory, shared-memory gate, packed `atomicMax`, the float-ordering
-  key) was since compiled and run on a T4 with the same PASS; only the sm_121
-  target remains to be run.
+  key) was since compiled and run on a T4 with the same PASS; the sm_121
+  target reproduces PASS across the full sweep on DGX Spark.
 - Ties on equal scores would resolve to the larger argmax; with continuous
   random data there are none.
 
