@@ -31,7 +31,7 @@ token with score `> seed` lies in a page (and chunk) whose bound is `>=` its
 score, so it is always scanned: the returned argmax is exact given a valid
 bound. The counters `page_open` / `chunk_open` report the pruning.
 
-## Status: CUDA unverified, algorithm host-validated
+## Status: CUDA verified on a T4 (sm_121 pending), algorithm host-validated
 
 - **Compiled and run on a Tesla T4** (sm_75, CUDA 13.0): `RESULT: PASS`, the
   CUDA argmax equals the host oracle with the same chunk fraction as
@@ -45,9 +45,10 @@ bound. The counters `page_open` / `chunk_open` report the pruning.
   Scan  : arg=704246 score=39.35788 | match=1 | pages 88/4096 chunks 759/65536 (1.158%) | bounds 0 viol | 7.6 ms
   RESULT: PASS
   ```
-  So the decision logic in `xp_d128.cu` is correct; what stays unverified is
-  only the CUDA plumbing (constant memory, shared-memory gate, packed
-  `atomicMax`, the float-ordering key), which is hand-checked.
+  So the decision logic in `xp_d128.cu` is correct. The CUDA plumbing
+  (constant memory, shared-memory gate, packed `atomicMax`, the float-ordering
+  key) was since compiled and run on a T4 with the same PASS; only the sm_121
+  target remains to be run.
 - Ties on equal scores would resolve to the larger argmax; with continuous
   random data there are none.
 
