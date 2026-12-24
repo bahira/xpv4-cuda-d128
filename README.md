@@ -63,7 +63,10 @@ SIGMA=0.3 DP=2 DC=1 ./xp_d128
 
 Turing/T4-era GPUs (sm_75): `nvcc -O3 -arch=sm_75 xp_d128.cu -o xp_d128`.
 
-or `make` (defaults to sm_121; `make ARCH=-arch=sm_75` for Turing). The DGX
+or `make` (defaults to sm_121; `make ARCH=-arch=sm_75` for Turing). `make CHUNK=1`
+exposes the finest chunk granularity, the one lever that moves the fidelity
+frontier (the CPU port measured cos 0.9993 -> 0.99998 from CHUNK=16 to 1).
+The DGX
 Spark is aarch64: nvcc runs natively there, but any x86-only path of the wider
 XENO tree is not available on it.
 

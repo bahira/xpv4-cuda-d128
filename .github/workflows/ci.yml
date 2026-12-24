@@ -22,3 +22,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Compile for sm_121 (DGX Spark; compile only, the runner has no GPU)
         run: nvcc -O3 -gencode arch=compute_121,code=sm_121 xp_d128.cu -o xp_d128
+      - name: Compile the finest chunk granularity too
+        run: nvcc -O3 -gencode arch=compute_121,code=sm_121 -DCHUNK=1 xp_d128.cu -o xp_d128_c1

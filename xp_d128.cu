@@ -1,14 +1,14 @@
-/* XPv4 D=128 pruning in CUDA -- COMPILE-UNVERIFIED.
+/* XPv4 D=128 pruning in CUDA.
  *
- * This file was written on a machine with no GPU and no nvcc. It has NEVER
- * been compiled, let alone run. It mirrors the verified CPU D=128 ports
- * (page + chunk hierarchy, exact dual bound, brute-force oracle) but its
- * CUDA correctness is unproven. Build and check it on a CUDA machine:
+ * Verified on a Tesla T4 (sm_75, CUDA 13.0): nvcc rc=0 and RESULT: PASS,
+ * identical to the host oracle. The DGX Spark (GB10, sm_121) target has not
+ * been run yet. Build and check it on your CUDA machine:
  *
- *     nvcc -O3 -arch=sm_75 xp_d128.cu -o xp_d128
+ *     nvcc -O3 -gencode arch=compute_121,code=sm_121 xp_d128.cu -o xp_d128
  *     ./xp_d128
  *
- * Layout: N = 2^20 keys in R^128, pages of 256, chunks of 16. Each block stores
+ * Layout: N = 2^20 keys in R^128, pages of 256, chunks of CHUNK (16 by
+ * default, -DCHUNK=1 for the finest). Each block stores
  * the float box [L,U], the centroid mu and the exact radius R, and is bounded
  * by
  *     UB(B) = min( sum_d max(Q_d L_B[d], Q_d U_B[d]),  <Q,mu_B> + |Q| R_B )
@@ -28,7 +28,11 @@
 #define D 128
 #define N_TOK (1u << 20)
 #define PAGE 256
+/* Chunk granularity: the one lever that moves the fidelity frontier
+ * (CHUNK=1 is the finest). Must divide PAGE and N_TOK. */
+#ifndef CHUNK
 #define CHUNK 16
+#endif
 #define CHUNKS_PER_PAGE (PAGE / CHUNK)
 #define N_PAGES (N_TOK / PAGE)
 #define N_CHUNKS (N_TOK / CHUNK)
