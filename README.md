@@ -1,9 +1,9 @@
 # XPv4 D=128 pruning in CUDA
 
-> **COMPILE-UNVERIFIED.** This code was written on a machine with **no GPU and
-> no `nvcc`**. It has **never been compiled and never been run**. Its CUDA
-> correctness is unproven. Build and check it on a CUDA machine before trusting
-> it.
+> **Verified on a Tesla T4 (sm_75, CUDA 13.0):** `nvcc` rc=0 and `./xp_d128`
+> prints `RESULT: PASS` (arg=704246, 759/65536 chunks = 1.158 %, 0.594 ms),
+> identical to the host oracle. The **DGX Spark (GB10, sm_121)** target has
+> not been run yet.
 
 A GPU port of the verified CPU D=128 XPv4 search: N = 2^20 keys in R^128, pages
 of 256, chunks of 16, the exact dual bound
@@ -33,8 +33,9 @@ bound. The counters `page_open` / `chunk_open` report the pruning.
 
 ## Status: CUDA unverified, algorithm host-validated
 
-- **Not compiled, not run on a GPU.** `nvcc` is absent and there is no GPU where
-  this was written.
+- **Compiled and run on a Tesla T4** (sm_75, CUDA 13.0): `RESULT: PASS`, the
+  CUDA argmax equals the host oracle with the same chunk fraction as
+  `hostsim.c`. The DGX Spark (GB10, sm_121) has not been tested yet.
 - **The algorithm is validated on the host.** `hostsim.c` executes the exact
   `scan()` logic (same dual bound, same seed from the 8 highest-UB pages, same
   page gate `seed-dp` and chunk gate `seed-dc`) in plain C against a

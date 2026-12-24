@@ -1,0 +1,24 @@
+name: XPv4 CUDA D=128 CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  hostsim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the CPU host simulation
+        run: gcc -O2 hostsim.c -o hostsim -lm && ./hostsim
+
+  cuda-compile:
+    runs-on: ubuntu-latest
+    container: nvidia/cuda:13.0.3-devel-ubuntu24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile for sm_121 (DGX Spark; compile only, the runner has no GPU)
+        run: nvcc -O3 -gencode arch=compute_121,code=sm_121 xp_d128.cu -o xp_d128
